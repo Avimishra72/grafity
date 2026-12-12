@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Inter, Outfit } from "next/font/google";
+import "lenis/dist/lenis.css";
 import "./globals.css";
+import SiteHeader from "./components/SiteHeader";
+import SmoothScroll from "./components/SmoothScroll";
 
 const outfit = Outfit({
   subsets: ["latin"],
@@ -24,7 +27,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${outfit.variable} ${inter.variable}`}>{children}</body>
+      <body className={`${outfit.variable} ${inter.variable}`}>
+        <SmoothScroll>
+          <SiteHeader />
+          {children}
+        </SmoothScroll>
+      </body>
     </html>
   );
 }

@@ -4,106 +4,14 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
 const PARTICLE_COUNT = 3200;
-const SHAPE_SIZE = 520;
 const MORPH_DURATION = 2000;
-const MORPH_INTERVAL = 8000;
 
-type Point = { x: number; y: number; z: number; opacity?: number };
-
-function createMask(
-  draw: (context: CanvasRenderingContext2D) => void,
-  lineWidth = 9,
-) {
-  const canvas = document.createElement("canvas");
-  canvas.width = 512;
-  canvas.height = 512;
-  const context = canvas.getContext("2d");
-  if (!context) throw new Error("Unable to create particle shape canvas");
-  context.fillStyle = "#ffffff";
-  context.strokeStyle = "#ffffff";
-  context.lineWidth = lineWidth;
-  context.lineCap = "round";
-  context.lineJoin = "round";
-  draw(context);
-
-  const { data } = context.getImageData(0, 0, canvas.width, canvas.height);
-  const points: Point[] = [];
-  for (let y = 0; y < canvas.height; y += 2) {
-    for (let x = 0; x < canvas.width; x += 2) {
-      if (data[(y * canvas.width + x) * 4 + 3] > 80) {
-        points.push({
-          x: ((x / canvas.width) * 2 - 1) * SHAPE_SIZE * 0.46,
-          y: (1 - (y / canvas.height) * 2) * SHAPE_SIZE * 0.46,
-          z: (Math.random() - 0.5) * 10,
-        });
-      }
-    }
-  }
-  return points;
-}
-
-function createFacePoints(): Point[] {
-  const points = createMask((context) => {
-    context.beginPath();
-    context.moveTo(176, 54);
-    context.bezierCurveTo(286, 27, 351, 74, 368, 151);
-    context.lineTo(382, 190);
-    context.lineTo(434, 210);
-    context.quadraticCurveTo(460, 226, 427, 239);
-    context.lineTo(382, 242);
-    context.quadraticCurveTo(397, 252, 383, 260);
-    context.lineTo(368, 262);
-    context.quadraticCurveTo(378, 276, 361, 284);
-    context.quadraticCurveTo(350, 301, 329, 298);
-    context.lineTo(298, 345);
-    context.quadraticCurveTo(296, 373, 267, 386);
-    context.lineTo(189, 386);
-    context.quadraticCurveTo(178, 333, 145, 309);
-    context.quadraticCurveTo(103, 278, 99, 215);
-    context.quadraticCurveTo(91, 126, 128, 83);
-    context.quadraticCurveTo(148, 61, 176, 54);
-    context.closePath();
-    context.fill();
-
-    context.beginPath();
-    context.moveTo(291, 178);
-    context.quadraticCurveTo(315, 164, 339, 177);
-    context.stroke();
-    context.beginPath();
-    context.moveTo(305, 195);
-    context.quadraticCurveTo(324, 187, 337, 194);
-    context.stroke();
-    context.beginPath();
-    context.ellipse(194, 224, 25, 38, 0, 0, Math.PI * 2);
-    context.stroke();
-    context.beginPath();
-    context.moveTo(194, 205);
-    context.quadraticCurveTo(212, 224, 193, 244);
-    context.stroke();
-  });
-
-  const volume = points.map((point) => {
-    const horizontal = Math.max(-1, Math.min(1, (point.x + 8) / 180));
-    const vertical = Math.max(-1, Math.min(1, point.y / 225));
-    const depth = 165 * Math.sqrt(1 - horizontal * horizontal) *
-      Math.sqrt(1 - vertical * vertical);
-    return {
-      ...point,
-      z: (Math.random() * 2 - 1) * depth,
-    };
-  });
-
-  const addCurve = (count: number, curve: (progress: number) => Point) => {
-    for (let index = 0; index < count; index += 1) {
-      volume.push(curve(index / (count - 1)));
-    }
-  };
-  addCurve(110, (t) => ({ x: 42 + t * 50, y: 63 + Math.sin(t * Math.PI) * 10, z: 158 }));
-  addCurve(80, (t) => ({ x: 40 + t * 46, y: 47 + Math.sin(t * Math.PI) * 5, z: 158 }));
-  addCurve(110, (t) => ({ x: 130 + Math.sin(t * Math.PI) * 45, y: 32 - t * 59, z: 86 }));
-  addCurve(75, (t) => ({ x: 137 + Math.sin(t * Math.PI) * 33, y: -47 - Math.sin(t * Math.PI) * 11, z: 92 }));
-  return volume.map((point) => ({ ...point, x: -point.x }));
-}
+type Point = {
+  x: number;
+  y: number;
+  z: number;
+  opacity?: number;
+};
 
 function createGlobePoints() {
   const continents = [
@@ -114,115 +22,49 @@ function createGlobePoints() {
     [[353, 316], [375, 305], [393, 322], [383, 344], [361, 341]],
   ];
 
-  const mapPoints = createMask((context) => {
-    context.beginPath();
-    context.arc(256, 256, 198, 0, Math.PI * 2);
-    context.stroke();
-    context.save();
-    context.beginPath();
-    context.arc(256, 256, 194, 0, Math.PI * 2);
-    context.clip();
-    for (const [index, points] of continents.entries()) {
-      context.beginPath();
-      points.forEach(([x, y], pointIndex) => {
-        if (pointIndex === 0) context.moveTo(x, y);
-        else context.lineTo(x, y);
-      });
-      context.closePath();
-      context.fill();
-      context.stroke();
-      if (index === 0) {
-        context.beginPath();
-        context.ellipse(157, 145, 35, 18, -0.5, 0, Math.PI * 2);
-        context.fill();
-      }
-    }
-    context.restore();
-  });
-
-  const gridPoints = createMask((context) => {
-    context.save();
-    context.beginPath();
-    context.arc(256, 256, 194, 0, Math.PI * 2);
-    context.clip();
-    for (let degrees = -80; degrees <= 80; degrees += 8) {
-      const latitude = (degrees * Math.PI) / 180;
-      const y = 256 - Math.sin(latitude) * 194;
-      const radius = Math.cos(latitude) * 194;
-      context.beginPath();
-      context.moveTo(256 - radius, y);
-      context.lineTo(256 + radius, y);
-      context.stroke();
-    }
-    for (let degrees = 8; degrees < 180; degrees += 8) {
-      const longitude = (degrees * Math.PI) / 180;
-      context.beginPath();
-      context.ellipse(256, 256, Math.sin(longitude) * 194, 194, 0, 0, Math.PI * 2);
-      context.stroke();
-    }
-    context.restore();
-  }, 1.4);
-
-  const radius = 178;
-  const project = (point: Point, opacity: number): Point => ({
-    ...point,
-    z: Math.sqrt(Math.max(0, radius * radius - point.x * point.x - point.y * point.y)),
-    opacity,
-  });
-  return [
-    ...mapPoints.map((point) => project(point, 0.92)),
-    ...gridPoints.map((point) => project(point, 0.11)),
-  ];
-}
-
-function createBulbPoints() {
-  const points = createMask((context) => {
-    context.beginPath();
-    context.moveTo(256, 54);
-    context.bezierCurveTo(168, 54, 116, 121, 122, 202);
-    context.bezierCurveTo(126, 258, 163, 278, 183, 323);
-    context.lineTo(329, 323);
-    context.bezierCurveTo(349, 278, 386, 258, 390, 202);
-    context.bezierCurveTo(396, 121, 344, 54, 256, 54);
-    context.closePath();
-    context.fill();
-
-    context.clearRect(219, 323, 74, 112);
-    context.fillRect(205, 329, 102, 14);
-    context.fillRect(212, 352, 88, 13);
-    context.fillRect(218, 375, 76, 13);
-    context.fillRect(228, 398, 56, 13);
-    context.beginPath();
-    context.moveTo(212, 286);
-    context.lineTo(243, 244);
-    context.lineTo(243, 203);
-    context.moveTo(300, 286);
-    context.lineTo(269, 244);
-    context.lineTo(269, 203);
-    context.stroke();
-  });
-  return points.map((point) => {
-    const horizontal = Math.max(-1, Math.min(1, point.x / 170));
-    const vertical = Math.max(-1, Math.min(1, point.y / 225));
-    const depth = 92 * Math.sqrt(1 - horizontal * horizontal) *
-      Math.sqrt(1 - vertical * vertical);
-    return { ...point, z: (Math.random() * 2 - 1) * depth };
-  });
-}
-
-function samplePoints(source: Point[]) {
-  if (source.length === 0) {
-    throw new Error("Particle shape has no visible points");
+  const landCanvas = document.createElement("canvas");
+  landCanvas.width = 512;
+  landCanvas.height = 512;
+  const landContext = landCanvas.getContext("2d");
+  if (!landContext) throw new Error("Unable to create globe map canvas");
+  landContext.fillStyle = "#ffffff";
+  for (const points of continents) {
+    landContext.beginPath();
+    points.forEach(([x, y], pointIndex) => {
+      if (pointIndex === 0) landContext.moveTo(x, y);
+      else landContext.lineTo(x, y);
+    });
+    landContext.closePath();
+    landContext.fill();
   }
-  return Array.from({ length: PARTICLE_COUNT }, (_, index) => {
-    const point = source[Math.floor(Math.random() * source.length)];
-    return {
-      x: point.x,
-      y: point.y,
-      z: point.z + (index % 2 === 0 ? 1 : -1) * Math.random() * 5,
-      opacity: point.opacity,
-    };
-  });
+  const landData = landContext.getImageData(0, 0, 512, 512).data;
+  const globePoints: Point[] = [];
+  const radius = 178;
+  const sampleCount = PARTICLE_COUNT;
+  const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+
+  for (let index = 0; index < sampleCount; index += 1) {
+    const vertical = 1 - (2 * (index + 0.5)) / sampleCount;
+    const ringRadius = Math.sqrt(1 - vertical * vertical);
+    const longitude = index * goldenAngle;
+    const latitude = Math.asin(vertical);
+    const normalizedLongitude = Math.atan2(
+      Math.sin(longitude),
+      Math.cos(longitude),
+    );
+    const mapX = Math.round(256 + (normalizedLongitude / Math.PI) * 198);
+    const mapY = Math.round(256 - (latitude / (Math.PI / 2)) * 198);
+    const isLand = landData[(mapY * 512 + mapX) * 4 + 3] > 0;
+    const depth = ringRadius * Math.cos(longitude);
+    globePoints.push({
+      x: ringRadius * Math.sin(longitude) * radius,
+      y: vertical * radius,
+      z: depth * radius,
+      opacity: isLand ? 0.96 : 0.12,
+    });
+  }
+
+  return globePoints;
 }
 
 export default function ParticleField() {
@@ -305,10 +147,17 @@ export default function ParticleField() {
         varying vec3 vColor;
         uniform float uPixelRatio;
         void main() {
-          float depthLight = 0.68 + 0.32 * smoothstep(-160.0, 160.0, position.z);
+          vec4 viewPosition = modelViewMatrix * vec4(position, 1.0);
+          vec3 viewNormal = normalize(
+            (modelViewMatrix * vec4(position, 0.0)).xyz +
+            vec3(0.0001, 0.0001, 0.0001)
+          );
+          vec3 lightDirection = normalize(vec3(-0.45, 0.55, 0.8));
+          float diffuse = max(dot(viewNormal, lightDirection), 0.0);
+          float facingLight = smoothstep(-0.1, 0.2, viewNormal.z);
+          float depthLight = 0.45 + 0.35 * facingLight + 0.2 * diffuse;
           vOpacity = aOpacity * depthLight;
           vColor = color * depthLight;
-          vec4 viewPosition = modelViewMatrix * vec4(position, 1.0);
           gl_PointSize = aSize * uPixelRatio;
           gl_Position = projectionMatrix * viewPosition;
         }
@@ -337,29 +186,30 @@ export default function ParticleField() {
     let transitionStartedAt = 0;
     let transitionFromOffsetX = 0;
     let transitionFromOffsetY = 0;
-    let nextMorphAt = 1100;
-    let nextShapeIndex = 0;
-    const shapes = [createBulbPoints(), createFacePoints(), createGlobePoints()];
+    const globePoints = createGlobePoints();
     const startedAt = performance.now();
 
-    const setTarget = (points: Point[]) => {
-      const sampled = samplePoints(points);
-      sampled.forEach((point, index) => {
-        targets[index * 3] = point.x;
+    const setTarget = (points: Point[], rotationOffset: number) => {
+      const cosine = Math.cos(rotationOffset);
+      const sine = Math.sin(rotationOffset);
+      points.forEach((point, index) => {
+        targets[index * 3] = point.x * cosine + point.z * sine;
         targets[index * 3 + 1] = point.y;
-        targets[index * 3 + 2] = point.z;
+        targets[index * 3 + 2] = -point.x * sine + point.z * cosine;
         targetOpacities[index] = point.opacity ?? 0.92;
       });
     };
 
-    const setShape = (shapeIndex: number, now: number) => {
-      activeShape = shapeIndex;
+    const setShape = (now: number) => {
+      activeShape = 0;
       transitionFrom.set(positions);
       transitionFromSizes.set(sizes);
       transitionFromOpacities.set(opacities);
       transitionFromOffsetX = particles.position.x;
       transitionFromOffsetY = particles.position.y;
-      setTarget(shapes[shapeIndex]);
+      const rotationAtMorphEnd =
+        (now - startedAt + MORPH_DURATION) / 1000 * 0.28;
+      setTarget(globePoints, -rotationAtMorphEnd);
       transitionStartedAt = now;
     };
 
@@ -384,10 +234,8 @@ export default function ParticleField() {
     const animate = () => {
       const now = performance.now();
       const elapsed = (now - startedAt) / 1000;
-      if (now - startedAt >= nextMorphAt) {
-        setShape(nextShapeIndex, now);
-        nextShapeIndex = (nextShapeIndex + 1) % shapes.length;
-        nextMorphAt += MORPH_INTERVAL;
+      if (activeShape < 0 && now - startedAt >= 1100) {
+        setShape(now);
       }
       const rawProgress = activeShape < 0
         ? 0
@@ -440,11 +288,7 @@ export default function ParticleField() {
         (targetOffsetX - transitionFromOffsetX) * morphProgress;
       particles.position.y = transitionFromOffsetY +
         (targetOffsetY - transitionFromOffsetY) * morphProgress;
-      particles.rotation.y = activeShape === 2
-        ? elapsed * 0.28
-        : Math.sin(elapsed * 0.55) * (activeShape === 1 ? 0.3 : 0.18);
-      particles.rotation.z = Math.sin(elapsed * 0.4) *
-        (activeShape === 0 ? 0.12 : activeShape === 2 ? 0.025 : 0.035);
+      particles.rotation.y = elapsed * 0.28;
       renderer.render(scene, camera);
       animationFrame = window.requestAnimationFrame(animate);
     };
@@ -468,7 +312,7 @@ export default function ParticleField() {
   return (
     <div
       ref={mountRef}
-      aria-label="Animated green particles form a face, globe and light bulb"
+      aria-label="Animated green particles form a rotating globe"
       className="absolute inset-0 h-full w-full"
       role="img"
     />
