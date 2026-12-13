@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Outfit } from "next/font/google";
 import "lenis/dist/lenis.css";
 import "./globals.css";
+import SiteFooter from "./components/SiteFooter";
 import SiteHeader from "./components/SiteHeader";
 import SmoothScroll from "./components/SmoothScroll";
 
@@ -31,6 +32,7 @@ export default function RootLayout({
         <SmoothScroll>
           <SiteHeader />
           {children}
+          <SiteFooter />
         </SmoothScroll>
       </body>
     </html>

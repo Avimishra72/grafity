@@ -15,6 +15,23 @@ export type WorkProject = {
 
 export const workProjects: WorkProject[] = [
   {
+    slug: "temple-of-salad",
+    name: "Temple Of Salad",
+    industry: "Food & beverage",
+    category: "Food & beverage",
+    website: "https://www.templeofsalad.com/",
+    headline: "Fresh, nourishing meals made for every day.",
+    overview:
+      "Temple Of Salad serves fresh salads, sandwiches, nourishing bowls and everyday meals, with ordering available through its online menu.",
+    brief:
+      "Bring the brand's fresh, nourishing positioning to the forefront and help visitors browse the menu, check delivery availability and place an order.",
+    approach:
+      "We paired the nourishment-led message with clear routes to menu categories and ordering. Visitors can browse dishes, check delivery availability by pincode and place orders through WhatsApp.",
+    focus: ["Brand storytelling", "Menu discovery", "Online ordering", "Responsive website"],
+    desktopPreview: "/assets/work/temple-of-salad-desktop.webp",
+    previewAlt: "Homepage preview of Temple Of Salad's website",
+  },
+  {
     slug: "dampukas",
     name: "Dampuka's",
     industry: "Food & beverage",

@@ -12,7 +12,7 @@ const services = [
     icon: (
       <Image
         alt=""
-        className="h-full w-full object-contain"
+        className="service-icon-branding h-full w-full object-contain"
         height={212}
         src="/assets/img/branding-mark.png"
         width={238}
@@ -27,7 +27,7 @@ const services = [
     icon: (
       <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
         <rect x="3.75" y="4.75" width="24.5" height="22.5" rx="2.25" stroke="currentColor" strokeWidth="1.5" />
-        <path d="M4 11h24M11 11v16M16 16h8M16 21h5" stroke="currentColor" strokeWidth="1.5" />
+        <path className="service-icon-ui-content" d="M4 11h24M11 11v16M16 16h8M16 21h5" stroke="currentColor" strokeWidth="1.5" />
       </svg>
     ),
   },
@@ -38,7 +38,7 @@ const services = [
       "From modern front ends to robust back ends, we choose the right stack for the job. Grafity builds fast, accessible websites, apps, and integrations. Flexible foundations, built to scale.",
     icon: (
       <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
-        <path d="m11 9-7 7 7 7M21 9l7 7-7 7M18 5l-4 22" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" />
+        <path className="service-icon-code" d="m11 9-7 7 7 7M21 9l7 7-7 7M18 5l-4 22" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" />
       </svg>
     ),
   },
@@ -50,7 +50,7 @@ const services = [
     icon: (
       <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
         <rect x="6" y="4" width="20" height="24" rx="2" stroke="currentColor" strokeWidth="1.5" />
-        <path d="M11 10h10M11 15h10M11 20h6" stroke="currentColor" strokeLinecap="round" strokeWidth="1.5" />
+        <path className="service-icon-cms-content" d="M11 10h10M11 15h10M11 20h6" stroke="currentColor" strokeLinecap="round" strokeWidth="1.5" />
       </svg>
     ),
   },
@@ -62,7 +62,7 @@ const services = [
     icon: (
       <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
         <rect x="8" y="3.75" width="16" height="24.5" rx="2.75" stroke="currentColor" strokeWidth="1.5" />
-        <path d="M13 7h6M14.5 24h3" stroke="currentColor" strokeLinecap="round" strokeWidth="1.5" />
+        <path className="service-icon-mobile-content" d="M13 7h6M14.5 24h3" stroke="currentColor" strokeLinecap="round" strokeWidth="1.5" />
       </svg>
     ),
   },

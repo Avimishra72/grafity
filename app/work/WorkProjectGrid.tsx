@@ -70,14 +70,15 @@ export default function WorkProjectGrid({ projects }: WorkProjectGridProps) {
             <article className="relative aspect-[4/3] overflow-hidden rounded-md bg-[#252725]">
               <Image
                 alt={project.previewAlt}
-                className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.035]"
+                className="object-cover object-top transition-[filter,transform] duration-700 ease-out group-hover:scale-[1.02] group-hover:blur-[3px] group-focus-visible:blur-[3px]"
                 fill
                 priority={index < 2}
                 sizes="(max-width: 768px) 100vw, 50vw"
                 src={project.desktopPreview}
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
-              <div className="absolute inset-x-4 bottom-4 rounded-md border border-white/10 bg-black/65 p-5 backdrop-blur-xl transition-colors duration-300 group-hover:border-primary/40 sm:inset-x-6 sm:bottom-6 sm:max-w-[78%] sm:p-6">
+              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/15 opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-focus-visible:opacity-100" />
+              <div className="absolute inset-x-4 bottom-4 rounded-md border border-white/10 bg-black/65 p-5 backdrop-blur-xl transition-colors duration-300 group-hover:border-primary/40 group-hover:bg-black/85 group-focus-visible:border-primary/40 group-focus-visible:bg-black/85 sm:inset-x-6 sm:bottom-6 sm:max-w-[78%] sm:p-6">
                 <p className="text-xs font-medium uppercase tracking-[0.16em] text-primary">
                   {project.industry}
                 </p>

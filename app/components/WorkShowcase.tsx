@@ -11,9 +11,6 @@ export default function WorkShowcase() {
     >
       <div className="container flex items-end justify-between gap-6 px-6 md:px-10">
         <div>
-          <p className="mb-3 text-xs font-medium uppercase tracking-[0.2em] text-primary">
-            Selected projects
-          </p>
           <h2
             id="home-work-title"
             className="font-heading text-5xl font-normal tracking-[-0.06em] sm:text-6xl"
@@ -52,17 +49,20 @@ export default function WorkShowcase() {
                   <div className="relative aspect-[1.32] overflow-hidden rounded-xl border border-white/10 bg-[#252725]">
                     <Image
                       alt=""
-                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                      className="object-cover transition-[filter,transform] duration-700 ease-out group-hover:scale-[1.02] group-hover:blur-[3px] group-focus-visible:blur-[3px]"
                       fill
                       sizes="(max-width: 640px) 80vw, (max-width: 1024px) 42vw, 360px"
                       src={project.desktopPreview}
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/5 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/15 opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-focus-visible:opacity-100" />
                     <span className="absolute bottom-5 left-5 font-heading text-xl text-white sm:text-2xl">
                       {project.name}
                     </span>
                   </div>
-                  <p className="mt-3 text-sm text-white/50">{project.industry}</p>
+                  <p className="mt-3 text-sm text-white/50">
+                    {project.industry}
+                  </p>
                 </Link>
               ))}
             </div>
